@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Catch the Hearts</title>
+<style>
+    body {
+        margin: 0;
+        background: #111;
+        color: white;
+        font-family: Arial, sans-serif;
+        overflow: hidden;
+        text-align: center;
+    }
+
+    #player {
+        width: 60px;
+        height: 60px;
+        background: #ff4d6d;
+        position: absolute;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        border-radius: 10px;
+    }
+
+    .heart {
+        position: absolute;
+        top: -40px;
+        font-size: 32px;
+        animation: fall 3s linear forwards;
+    }
+
+    @keyframes fall {
+        to { top: 100vh; }
+    }
+
+    #messageBox {
+        position: absolute;
+        top: 20px;
+        width: 100%;
+        font-size: 22px;
+        opacity: 0;
+        transition: opacity 0.5s;
+    }
+
+    #finalMessage {
+        position: absolute;
+        top: 40%;
+        width: 100%;
+        font-size: 32px;
+        opacity: 0;
+        transition: opacity 2s;
+    }
+</style>
+</head>
+<body>
+
+<div id="player"></div>
+<div id="messageBox"></div>
+<div id="finalMessage">I’m so sorry mate 🥹<br>I love you.</div>
+
+<script>
+const player = document.getElementById("player");
+const messageBox = document.getElementById("messageBox");
+const finalMessage = document.getElementById("finalMessage");
+
+let messages = [
+    "I’m really sorry…",
+    "I didn’t mean to upset you…",
+    "You matter to me…",
+    "I care about you…",
+    "You’re important to me…",
+    "I appreciate you…",
+    "I love you."
+];
+
+let msgIndex = 0;
+
+// Move player
+document.addEventListener("mousemove", e => {
+    player.style.left = e.clientX - 30 + "px";
+});
+
+// Spawn hearts
+function spawnHeart() {
+    if (msgIndex >= messages.length) return;
+
+    const heart = document.createElement("div");
+    heart.classList.add("heart");
+    heart.innerHTML = "❤️";
+    heart.style.left = Math.random() * window.innerWidth + "px";
+
+    document.body.appendChild(heart);
+
+    let fallInterval = setInterval(() => {
+        const heartRect = heart.getBoundingClientRect();
+        const playerRect = player.getBoundingClientRect();
+
+        if (
+            heartRect.bottom >= playerRect.top &&
+            heartRect.left >= playerRect.left &&
+            heartRect.right <= playerRect.right
+        ) {
+            showMessage(messages[msgIndex]);
+            msgIndex++;
+
+            if (msgIndex === messages.length) {
+                setTimeout(() => {
+                    finalMessage.style.opacity = 1;
+                }, 1000);
+            }
+
+            heart.remove();
+            clearInterval(fallInterval);
+        }
+
+        if (heartRect.top > window.innerHeight) {
+            heart.remove();
+            clearInterval(fallInterval);
+        }
+    }, 20);
+}
+
+function showMessage(text) {
+    messageBox.innerHTML = text;
+    messageBox.style.opacity = 1;
+    setTimeout(() => messageBox.style.opacity = 0, 1500);
+}
+
+setInterval(spawnHeart, 1200);
+</script>
+
+</body>
+</html>
